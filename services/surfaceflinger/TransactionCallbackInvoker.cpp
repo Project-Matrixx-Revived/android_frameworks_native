@@ -272,6 +272,9 @@ void TransactionCallbackInvoker::sendCallbacks(bool onCommitOnly) {
                 mReleaseIdToFenceMerger.clear();
                 mBufferReleases.clear();
     } else {
+        if (listenerStatsToSend.empty()) {
+            return;
+        }
         BackgroundExecutor::getInstanceForTransaction().sendCallbacks(
                 {[listenerStatsToSend = std::move(listenerStatsToSend)]() {
                     SFTRACE_NAME("TransactionCallbackInvoker::sendCallbacks");
