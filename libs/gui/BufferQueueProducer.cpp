@@ -30,6 +30,7 @@
 #define EGL_EGLEXT_PROTOTYPES
 
 #include <binder/IPCThreadState.h>
+
 #include <gui/BufferItem.h>
 #include <gui/BufferQueueCore.h>
 #include <gui/BufferQueueHelpers.h>
@@ -52,6 +53,14 @@
 
 namespace android {
 using namespace com::android::graphics::libgui;
+
+namespace {
+
+bool lowLatencyFrameDropAllowed(int api) {
+    return api == NATIVE_WINDOW_API_EGL;
+}
+
+}
 
 // Macros for include BufferQueueCore information in log messages
 #define BQ_LOGV(x, ...)                                                                           \
@@ -1109,6 +1118,9 @@ status_t BufferQueueProducer::queueBuffer(int slot,
         if (mCore->mAsyncMode) {
             item.mIsDroppable = true;
             BQ_LOGV("queueBuffer: slot %d is droppable (mAsyncMode)", slot);
+        } else if (lowLatencyFrameDropAllowed(mCore->mConnectedApi)) {
+            item.mIsDroppable = true;
+            BQ_LOGV("queueBuffer: slot %d is droppable (low latency)", slot);
         } else if (mConsumerIsSurfaceFlinger && mCore->mQueueBufferCanDrop) {
             item.mIsDroppable = true;
             BQ_LOGV("queueBuffer: slot %d is droppable (mConsumerIsSurfaceFlinger && "
